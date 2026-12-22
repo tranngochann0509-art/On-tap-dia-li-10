@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ôn tập Địa lí 10 – Phần I và II</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--accent:#315bd6;--muted:#64708a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px/1.55 Arial,sans-serif;color:var(--ink)}
+header{background:#203d83;color:white;padding:22px 16px}header h1{font-size:22px;margin:0 0 6px}header p{margin:0;opacity:.9}
+main{max-width:850px;margin:18px auto;padding:0 12px 40px}.toolbar{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.progress{flex:1;min-width:130px;background:#dce3f4;border-radius:20px;height:10px;overflow:hidden}#bar{height:100%;width:0;background:var(--accent)}
+.card{background:var(--card);border-radius:14px;padding:17px;margin:12px 0;box-shadow:0 2px 10px #15244a12}.qtitle{font-weight:700;margin-bottom:12px}
+.option{display:flex;gap:10px;padding:9px 10px;border:1px solid #e1e5ee;border-radius:9px;margin:7px 0;cursor:pointer}.option:has(input:checked){border-color:var(--accent);background:#eef2ff}input{accent-color:var(--accent);margin-top:4px}
+button{border:0;border-radius:10px;padding:12px 17px;font-weight:700;cursor:pointer;background:var(--accent);color:white}button.secondary{background:#e3e8f5;color:#24345e}#result{display:none}.correct{border:1px solid #2d9b65;background:#effaf4}.wrong{border:1px solid #d65a5a;background:#fff3f3}.small{font-size:13px;color:var(--muted)}.tfrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e8ebf2}.tfchoices{display:flex;gap:12px;white-space:nowrap}.tfchoices label{display:flex;gap:5px;align-items:center}.tfrow.correct{border-radius:8px;background:#effaf4;padding-left:8px;padding-right:8px}.tfrow.wrong{border-radius:8px;background:#fff3f3;padding-left:8px;padding-right:8px}.statement{font-size:15px}.actions{display:flex;gap:10px;flex-wrap:wrap}
+</style></head><body>
+<header><h1>ĐỀ ÔN TẬP ĐỊA LÍ 10</h1><p>Phần I – Trắc nghiệm nhiều lựa chọn · 40 câu | Phần II – Trắc nghiệm đúng/sai · 5 câu</p></header>
+<main><div class="toolbar"><strong id="count">Đã làm: 0/40</strong><div class="progress"><div id="bar"></div></div><button class="secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">Lên đầu trang</button></div>
+<div class="small">Phần I: Chọn một đáp án cho mỗi câu. Phần II: Chọn Đúng hoặc Sai cho từng ý a, b, c, d. Bài làm được chấm khi bạn nhấn “Nộp bài”.</div>
+<h2>PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN</h2>
+<div id="quiz"></div>
+<h2>PHẦN II. TRẮC NGHIỆM ĐÚNG / SAI</h2>
+<div id="tfquiz"></div>
+<section class="card" id="result"></section>
+<div class="actions"><button onclick="submitQuiz()">Nộp bài – xem kết quả</button><button class="secondary" onclick="resetQuiz()">Làm lại từ đầu</button></div>
+<p class="small">Ghi chú: Đáp án dùng để tự chấm được lấy theo phương án đã khoanh trong ảnh bạn gửi; bạn có thể đối chiếu lại với giáo viên/tài liệu nếu cần.</p>
+</main>
+<script>
+const qs=[["Thành phần chiếm tỉ lệ lớn nhất trong không khí của khí quyển là", ["Ô-xi", "Ni-tơ", "Các-bo-nic", "Ác-gông"], 1], ["Tầng khí quyển nào có vai trò quan trọng nhất đối với các quá trình tự nhiên diễn ra trên bề mặt Trái Đất?", ["Tầng bình lưu", "Tầng giữa", "Tầng đối lưu", "Tầng nhiệt"], 2], ["Lớp ô-dôn nằm chủ yếu trong tầng nào của khí quyển?", ["Tầng đối lưu", "Tầng bình lưu", "Tầng giữa", "Tầng khuếch tán"], 1], ["Khối khí kí hiệu là P có tính chất nào sau đây?", ["Rất lạnh", "Lạnh", "Rất nóng", "Nóng ẩm"], 1], ["Giữa khối khí chí tuyến và khối khí xích đạo khi tiếp xúc với nhau tạo thành", ["Frông địa cực (FA)", "Frông ôn đới (FP)", "Dải hội tụ nhiệt đới", "Khối khí hỗn hợp"], 2], ["Trong tầng đối lưu, trung bình cứ lên cao 100 m thì nhiệt độ không khí giảm đi khoảng", ["0,4°C", "0,6°C", "0,8°C", "1,0°C"], 1], ["Nơi có nhiệt độ trung bình năm cao nhất trên Trái Đất nằm ở", ["Xích đạo", "Trên đại dương", "Hoang mạc Xa-ha-ra", "Vùng ôn đới"], 2], ["Ranh giới của vòng đai nóng được xác định dựa vào đường đẳng nhiệt trung bình năm", ["10°C", "20°C", "25°C", "30°C"], 1], ["Địa điểm nằm sâu trong lục địa thường có biên độ nhiệt độ năm lớn hơn địa điểm nằm gần đại dương là do", ["Mặt đất hấp thụ nhiệt nhanh và tỏa nhiệt cũng nhanh hơn mặt nước", "Mặt nước hấp thụ nhiệt nhanh và tỏa nhiệt chậm hơn mặt đất", "Lục địa nằm ở vĩ độ cao hơn đại dương", "Đại dương có nhiều dòng biển lạnh chảy qua"], 0], ["Áp suất khí quyển tiêu chuẩn ở bề mặt biển trung bình bằng", ["750 mmHg", "760 mmHg", "780 mmHg", "1000 mb"], 1], ["Khi nhiệt độ không khí tăng cao thì khí áp thay đổi như thế nào?", ["Không khí co lại, tỉ trọng tăng, khí áp tăng", "Không khí nở ra, tỉ trọng giảm, khí áp giảm", "Không khí nở ra, tỉ trọng tăng, khí áp tăng", "Khí áp không thay đổi"], 1], ["Đai áp thấp xích đạo được hình thành chủ yếu do nguyên nhân nào?", ["Động lực", "Nhiệt lực", "Địa hình", "Dòng biển"], 1], ["Loại gió thổi quanh năm từ đai áp cao cận chí tuyến về đai áp thấp xích đạo là", ["Gió Tây ôn đới", "Gió Mậu dịch", "Gió Đông cực", "Gió mùa"], 1], ["Tính chất chung của gió Tây ôn đới là", ["Khô và nóng", "Rất lạnh và khô", "Độ ẩm cao, thường gây mưa", "Thổi theo mùa"], 2], ["Gió phơn sau khi vượt qua đỉnh núi sang sườn khuất gió có đặc điểm", ["Ẩm và mát", "Khô và nóng", "Lạnh và có mưa", "Độ ẩm tăng cao"], 1], ["Khu vực nào sau đây trên Trái Đất có lượng mưa nhiều nhất?", ["Vùng chí tuyến", "Vùng cực", "Vùng Xích đạo", "Sâu trong lục địa"], 2], ["Nơi có dòng biển lạnh chảy qua ven bờ thường có đặc điểm khí hậu", ["Mưa nhiều", "Mưa ít, khô hạn", "Nhiệt độ cao quanh năm", "Có nhiều bão"], 1], ["Theo biểu đồ khí hậu (Bài 10), kiểu khí hậu của Hà Nội (Việt Nam) thuộc đới và kiểu khí hậu nào?", ["Ôn đới gió mùa", "Cận nhiệt địa trung hải", "Nhiệt đới gió mùa", "Xích đạo"], 2], ["Thủy quyển là toàn bộ lớp nước bao quanh Trái Đất, phân bố ở", ["Chỉ trong các đại dương và sông hồ", "Đại dương, lục địa, lớp đất đá, khí quyển và cơ thể sinh vật", "Đại dương và băng tuyết ở hai cực", "Sông ngòi, ao hồ và nước ngầm"], 1], ["Nguồn cung cấp nước ít biến động nhất và có vai trò điều tiết nước sông trong năm là", ["Nước mưa", "Nước băng tuyết tan", "Nước ngầm", "Nước hồ"], 2], ["Khoảng thời gian trong năm khi lưu lượng nước sông vượt quá giá trị lưu lượng trung bình được gọi là", ["Mùa cạn", "Mùa lũ", "Thời kì kiệt nước", "Chế độ nước đơn giản"], 1], ["Hồ Tây (Hà Nội) thuộc loại hồ nào theo nguồn gốc hình thành?", ["Hồ núi lửa", "Hồ kiến tạo", "Hồ móng ngựa", "Hồ băng hà"], 2], ["Hồ Bai-can (Liên bang Nga) được hình thành do nguyên nhân nào?", ["Miệng núi lửa đã tắt", "Các mảng kiến tạo di chuyển gây lún sụt, nứt vỡ", "Khúc uốn sông bị tách ra", "Băng hà bào mòn mặt đất"], 1], ["Hơn 90% lượng băng trên Trái Đất tập trung ở", ["Các đỉnh núi cao vùng nhiệt đới", "Vùng ôn đới lục địa", "Vùng cực Bắc và cực Nam", "Đảo Grơn-len"], 2], ["Liên hợp quốc lấy ngày nào hằng năm làm Ngày Nước Thế giới?", ["Ngày 22 - 3", "Ngày 22 - 4", "Ngày 05 - 6", "Ngày 16 - 9"], 0], ["Độ muối trung bình của nước biển và đại dương trên thế giới là", ["30‰", "34‰", "35‰", "36,8‰"], 2], ["Vùng biển nào sau đây có độ muối thấp nhất do nhận lượng nước sông lớn và ít bốc hơi?", ["Biển Đỏ", "Biển Ban-tích", "Vùng biển chí tuyến", "Địa Trung Hải"], 1], ["Nguyên nhân chủ yếu sinh ra sóng biển là do", ["Động đất dưới đáy biển", "Lực hấp dẫn của Mặt Trăng", "Gió", "Sự chênh lệch nhiệt độ"], 2], ["Hiện tượng triều cường xảy ra khi", ["Mặt Trời, Mặt Trăng, Trái Đất nằm trên hai đường vuông góc", "Mặt Trời, Mặt Trăng, Trái Đất nằm thẳng hàng", "Chỉ có Mặt Trăng tác động lên Trái Đất", "Gió mùa hoạt động mạnh nhất"], 1], ["Nơi các dòng biển nóng và dòng biển lạnh giao nhau thường có đặc điểm gì nổi bật?", ["Độ muối rất cao", "Không có thủy triều", "Tập trung nguồn hải sản rất lớn", "Nước biển đóng băng"], 2], ["Đặc trưng cơ bản nhất của đất (thổ nhưỡng) là", ["Màu sắc", "Độ ẩm", "Độ phì", "Thành phần khoáng"], 2], ["Nhân tố khởi đầu của quá trình hình thành đất, quyết định thành phần khoáng và tính chất lí, hóa của đất là", ["Khí hậu", "Đá mẹ", "Sinh vật", "Thời gian"], 1], ["Hai yếu tố của khí hậu tác động mạnh nhất đến quá trình phong hóa đá và hình thành đất là", ["Gió và khí áp", "Nhiệt độ và lượng mưa", "Ánh sáng và độ ẩm", "Bức xạ mặt trời và gió"], 1], ["Sinh vật đóng vai trò nào sau đây trong quá trình hình thành đất?", ["Cung cấp chất hữu cơ và ngăn chặn xói mòn, rửa trôi", "Quyết định tính chua hay kiềm của đá mẹ", "Làm tăng tốc độ xói mòn trên sườn dốc", "Tạo ra lớp vỏ phong hóa dày ở vùng cực"], 0], ["Ranh giới trên cao của sinh quyển tiếp xúc với", ["Tầng nhiệt", "Tầng khuếch tán", "Lớp ô-dôn của khí quyển", "Tầng giữa"], 2], ["Đặc điểm nào sau đây đúng với sinh quyển?", ["Có khối lượng lớn nhất trong các quyển của Trái Đất", "Có khả năng tích lũy năng lượng nhờ quá trình quang hợp của cây xanh", "Tồn tại độc lập, không tác động tới thủy quyển và khí quyển", "Chỉ phân bố ở bề mặt lục địa"], 1], ["Nguồn cung cấp năng lượng chính cho mọi sự sống trên Trái Đất và tác động trực tiếp đến quang hợp của cây xanh là", ["Độ ẩm", "Ánh sáng mặt trời", "Địa hình", "Đất đai"], 1], ["Nhân tố quan trọng nhất tác động đến sự phát triển và phân bố của động vật là", ["Độ pH của đất", "Nguồn thức ăn", "Hướng sườn núi", "Độ dốc địa hình"], 1], ["Sự thay đổi của thảm thực vật từ Xích đạo về hai cực (theo vĩ tuyến) chủ yếu do sự thay đổi của", ["Địa hình", "Khí hậu (nhiệt và ẩm)", "Đá mẹ", "Dòng biển"], 1], ["Hoạt động nào sau đây của con người tác động tích cực đến sự phân bố sinh vật?", ["Phá rừng làm nương rẫy", "Khai thác gỗ bừa bãi", "Lai tạo giống mới và mở rộng phạm vi phân bố cây trồng", "Đô thị hóa thu hẹp diện tích rừng tự nhiên"], 2]];
+
+const tfqs = [
+ {intro:"Cho bảng số liệu: NHIỆT ĐỘ TRUNG BÌNH NĂM VÀ BIÊN ĐỘ NHIỆT ĐỘ NĂM THEO VĨ ĐỘ Ở BÁN CẦU BẮC.", items:[
+  ["Nhiệt độ trung bình năm cao nhất ở vĩ độ 20°B (25,0°C).",true],
+  ["Biên độ nhiệt độ năm tăng liên tục từ Xích đạo về phía cực.",true],
+  ["Nhiệt độ trung bình năm giảm đều từ vĩ độ 0° đến vĩ độ 70°B.",false],
+  ["Nguyên nhân chính làm biên độ nhiệt năm tăng dần theo vĩ độ là do sự chênh lệch góc nhập xạ và thời gian chiếu sáng giữa mùa hạ và mùa đông ngày càng lớn.",true]
+ ]},
+ {intro:"Cho bảng số liệu: LƯU LƯỢNG NƯỚC TRUNG BÌNH THÁNG CỦA SÔNG HỒNG TẠI TRẠM HÀ NỘI (đơn vị: m³/s).", items:[
+  ["Tháng có lưu lượng nước lớn nhất của sông Hồng tại trạm Hà Nội là tháng 7 (7300 m³/s).",true],
+  ["Tháng có lưu lượng nước nhỏ nhất là tháng 2 (1343 m³/s).",true],
+  ["Lưu lượng nước trung bình năm của sông Hồng tại trạm Hà Nội là 3263,6 m³/s.",true],
+  ["Dựa vào giá trị lưu lượng trung bình năm, mùa lũ của sông Hồng kéo dài liên tục 5 tháng (từ tháng 6 đến tháng 10).",true]
+ ]},
+ {intro:"Đọc đoạn thông tin sau: “Các đai khí áp cao và các đai khí áp thấp trên Trái Đất phân bố xen kẽ và đối xứng qua đai áp thấp xích đạo. Tuy nhiên, các đai khí áp trên Trái Đất không liên tục mà bị chia cắt thành các trung tâm khí áp riêng biệt do sự phân bố xen kẽ giữa lục địa và đại dương. Gió Mậu dịch thổi từ đai áp cao cận chí tuyến về đai áp thấp xích đạo, còn gió Tây ôn đới thổi từ đai áp cao cận chí tuyến về đai áp thấp ôn đới.”", items:[
+  ["Đai áp thấp xích đạo nằm ở khu vực vĩ độ 0°.",true],
+  ["Sự phân bố xen kẽ giữa lục địa và đại dương làm các đai khí áp bị chia cắt thành các trung tâm khí áp riêng biệt.",true],
+  ["Gió Mậu dịch ở bán cầu Bắc có hướng tây nam, tính chất khô.",false],
+  ["Khu vực chịu ảnh hưởng của gió Tây ôn đới thường có lượng mưa lớn hơn khu vực chịu ảnh hưởng của gió Mậu dịch.",true]
+ ]},
+ {intro:"Đọc đoạn thông tin sau: “Độ muối trung bình của nước biển là 35‰. Độ muối tăng hay giảm phụ thuộc vào lượng bốc hơi, lượng mưa và lượng nước sông đổ vào. Trong đại dương có các dòng biển nóng và dòng biển lạnh. Dòng biển nóng xuất phát từ vùng vĩ độ thấp chảy về vùng vĩ độ cao; dòng biển lạnh xuất phát từ vùng vĩ độ cao chảy về vùng vĩ độ thấp.”", items:[
+  ["Độ muối trung bình của nước biển thế giới là 35‰.",true],
+  ["Nơi có lượng bốc hơi lớn, ít mưa và ít sông đổ vào như Biển Đỏ sẽ có độ muối cao hơn mức trung bình.",true],
+  ["Dòng biển lạnh thường xuất phát từ vùng Xích đạo chảy về hai cực.",false],
+  ["Ở các vùng ven bờ đại dương nơi có dòng biển nóng chảy qua, khí hậu thường ẩm áp và mưa nhiều hơn.",true]
+ ]},
+ {intro:"Đọc đoạn thông tin sau: “Đất được hình thành bởi các nhân tố: đá mẹ, khí hậu, địa hình, sinh vật và thời gian. Sinh quyển là nơi có sự sống tồn tại, có mối quan hệ mật thiết và tác động qua lại với các quyển thành phần trên Trái Đất. Con người không tham gia vào quá trình hình thành đất tự nhiên nhưng lại có vai trò rất quan trọng làm biến đổi đất.”", items:[
+  ["Năm nhân tố tự nhiên hình thành đất là đá mẹ, khí hậu, địa hình, sinh vật và thời gian.",true],
+  ["Ở vùng núi cao, nhiệt độ thấp nên quá trình phong hóa diễn ra nhanh, tầng đất rất dày.",false],
+  ["Sinh quyển là một trong những nhân tố quan trọng tham gia vào quá trình hình thành đất.",false],
+  ["Việc trồng rừng và phủ xanh đất trống đồi trọc giúp tăng cường độ phì của đất và hạn chế xói mòn, rửa trôi.",true]
+ ]}
+];
+const tfroot=document.getElementById('tfquiz');
+tfqs.forEach((q,i)=>{
+ const card=document.createElement('section'); card.className='card'; card.id='tfq'+i;
+ let body=`<div class="qtitle">Câu ${i+1}. ${q.intro}</div>`;
+ q.items.forEach((it,j)=>{
+  body+=`<div class="tfrow"><div class="statement"><b>${'abcd'[j]})</b> ${it[0]}</div><div class="tfchoices"><label><input type="radio" name="tf${i}_${j}" value="true"> Đúng</label><label><input type="radio" name="tf${i}_${j}" value="false"> Sai</label></div></div>`;
+ });
+ card.innerHTML=body; tfroot.appendChild(card);
+});
+
+const letters=['A','B','C','D']; const root=document.getElementById('quiz');
+qs.forEach((q,i)=>{
+ const card=document.createElement('section');card.className='card';card.id='q'+i;
+ card.innerHTML=`<div class="qtitle">Câu ${i+1}. ${q[0]}</div>`+
+ q[1].map((a,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}"><span><b>${letters[j]}.</b> ${a}</span></label>`).join('');
+ root.appendChild(card);
+});
+function update(){let n=qs.filter((q,i)=>document.querySelector(`input[name="q${i}"]:checked`)).length;document.getElementById('count').textContent=`Phần I đã làm: ${n}/40`;document.getElementById('bar').style.width=(n/40*100)+'%';}
+document.addEventListener('change',e=>{if(e.target.matches('input[type=radio]'))update();});
+function submitQuiz(){
+ let score=0, unanswered=0; const result=document.getElementById('result'); result.style.display='block';
+ qs.forEach((q,i)=>{
+  const sel=document.querySelector(`input[name="q${i}"]:checked`); const card=document.getElementById('q'+i);
+  card.classList.remove('correct','wrong');
+  if(!sel){unanswered++;card.classList.add('wrong');}
+  else if(+sel.value===q[2]){score++;card.classList.add('correct');}
+  else card.classList.add('wrong');
+ });
+ let tfScore=0, tfUnanswered=0, tfAnswers=[];
+ tfqs.forEach((q,i)=>{
+  const card=document.getElementById('tfq'+i); card.classList.remove('correct','wrong');
+  let groupCorrect=true;
+  q.items.forEach((it,j)=>{
+   const sel=document.querySelector(`input[name="tf${i}_${j}"]:checked`);
+   const row=card.querySelectorAll('.tfrow')[j];
+   row.classList.remove('correct','wrong');
+   if(!sel){tfUnanswered++;groupCorrect=false;row.classList.add('wrong');}
+   else if((sel.value==='true')===it[1]){tfScore++;row.classList.add('correct');}
+   else {groupCorrect=false;row.classList.add('wrong');}
+  });
+  card.classList.add(groupCorrect?'correct':'wrong');
+  tfAnswers.push(`Câu ${i+1}: `+q.items.map((it,j)=>`${'abcd'[j]}.${it[1]?'Đ':'S'}`).join(' · '));
+ });
+ const total=score+tfScore, max=qs.length+tfqs.reduce((n,q)=>n+q.items.length,0);
+ result.innerHTML=`<h2>Kết quả: ${total}/${max} ý đúng</h2><p>Phần I: ${score}/40 câu đúng · Phần II: ${tfScore}/20 ý đúng.</p><p>Bỏ trống: ${unanswered} câu phần I và ${tfUnanswered} ý phần II.</p><p><b>Đáp án phần I:</b> ${qs.map((q,i)=>`${i+1}.${letters[q[2]]}`).join(' · ')}</p><p><b>Đáp án phần II:</b><br>${tfAnswers.join('<br>')}</p><p class="small">Viền xanh là đúng; viền đỏ là sai hoặc chưa chọn.</p>`;
+ result.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function resetQuiz(){document.querySelectorAll('input[type=radio]').forEach(x=>x.checked=false);document.querySelectorAll('.card,.tfrow').forEach(x=>x.classList.remove('correct','wrong'));document.getElementById('result').style.display='none';update();window.scrollTo({top:0,behavior:'smooth'});}
+update();
+</script></body></html>
